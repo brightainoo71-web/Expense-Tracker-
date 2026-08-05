@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="CediFlow is a private, browser-based personal expense tracker for income, spending, categories and monthly reports."
+    />
+    <meta name="theme-color" content="#0f172a" />
+    <title>CediFlow — Personal Expense Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">₵</span>
+          <span>
+            <strong>CediFlow</strong>
+            <small>Money, made clear.</small>
+          </span>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-item active" type="button" data-view="dashboard">
+            <span class="nav-icon" aria-hidden="true">⌂</span>
+            <span>Overview</span>
+          </button>
+          <button class="nav-item" type="button" data-view="transactions">
+            <span class="nav-icon" aria-hidden="true">⇄</span>
+            <span>Transactions</span>
+          </button>
+          <button class="nav-item" type="button" data-view="categories">
+            <span class="nav-icon" aria-hidden="true">▦</span>
+            <span>Categories</span>
+          </button>
+          <button class="nav-item" type="button" data-view="reports">
+            <span class="nav-icon" aria-hidden="true">⌁</span>
+            <span>Reports</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-note">
+          <span class="privacy-dot" aria-hidden="true"></span>
+          <div>
+            <strong>Stored on this device</strong>
+            <p>Your records stay in this browser.</p>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <span class="avatar" aria-hidden="true">AB</span>
+          <span>
+            <strong>Personal tracker</strong>
+            <small>Single-user workspace</small>
+          </span>
+        </div>
+      </aside>
+
+      <div class="sidebar-scrim" id="sidebarScrim" hidden></div>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="topbar-title">
+            <button class="icon-button mobile-menu" id="mobileMenuButton" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+            <div>
+              <p class="eyebrow" id="viewEyebrow">Your finances</p>
+              <h1 id="viewTitle">Overview</h1>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <p class="today-label" id="todayLabel"></p>
+            <button class="icon-button" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Change theme">
+              <span id="themeIcon" aria-hidden="true">◐</span>
+            </button>
+            <button class="button primary compact" type="button" data-open-transaction>
+              <span aria-hidden="true">＋</span>
+              Add transaction
+            </button>
+          </div>
+        </header>
+
+        <div class="content-area">
+          <section class="view active" id="dashboardView" data-view-panel="dashboard">
+            <div class="welcome-row">
+              <div>
+                <p class="section-kicker">Financial snapshot</p>
+                <h2>See where your money stands.</h2>
+                <p>Your totals update instantly as you record income and expenses.</p>
+              </div>
+              <button class="button primary dashboard-add" type="button" data-open-transaction>
+                <span aria-hidden="true">＋</span>
+                Add transaction
+              </button>
+            </div>
+
+            <div class="summary-grid">
+              <article class="summary-card balance-card">
+                <div class="card-heading">
+                  <span class="metric-icon balance-icon" aria-hidden="true">₵</span>
+                  <span class="trend-pill neutral" id="balanceTrend">No data yet</span>
+                </div>
+                <p>Current balance</p>
+                <strong id="currentBalance">GHS 0.00</strong>
+                <small>Income minus expenses</small>
+              </article>
+              <article class="summary-card">
+                <div class="card-heading">
+                  <span class="metric-icon income-icon" aria-hidden="true">↙</span>
+                  <span class="metric-label">All time</span>
+                </div>
+                <p>Total income</p>
+                <strong class="income-text" id="totalIncome">GHS 0.00</strong>
+                <small>Money received</small>
+              </article>
+              <article class="summary-card">
+                <div class="card-heading">
+                  <span class="metric-icon expense-icon" aria-hidden="true">↗</span>
+                  <span class="metric-label">All time</span>
+                </div>
+                <p>Total expenses</p>
+                <strong class="expense-text" id="totalExpenses">GHS 0.00</strong>
+                <small>Money spent</small>
+              </article>
+              <article class="summary-card">
+                <div class="card-heading">
+                  <span class="metric-icon count-icon" aria-hidden="true">≡</span>
+                  <span class="metric-label">Records</span>
+                </div>
+                <p>Transactions</p>
+                <strong id="transactionCount">0</strong>
+                <small id="monthTransactionCount">0 this month</small>
+              </article>
+            </div>
+
+            <div class="dashboard-grid">
+              <article class="panel cashflow-panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="section-kicker">Last 6 months</p>
+                    <h3>Cash flow</h3>
+                  </div>
+                  <div class="legend" aria-label="Chart legend">
+                    <span><i class="income-swatch"></i>Income</span>
+                    <span><i class="expense-swatch"></i>Expenses</span>
+                  </div>
+                </div>
+                <div class="chart-wrap" id="cashflowChartWrap">
+                  <canvas id="cashflowChart" aria-label="Six month income and expense chart"></canvas>
+                  <div class="chart-empty" id="cashflowEmpty">
+                    <span class="empty-graphic" aria-hidden="true">⌁</span>
+                    <strong>Your cash flow will appear here</strong>
+                    <p>Add a transaction to start seeing monthly patterns.</p>
+                  </div>
+                </div>
+              </article>
+
+              <article class="panel spending-panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="section-kicker">All expenses</p>
+                    <h3>Spending breakdown</h3>
+                  </div>
+                </div>
+                <div class="spending-content" id="dashboardSpendingContent">
+                  <div class="donut-wrap">
+                    <canvas id="spendingChart" aria-label="Expense category breakdown"></canvas>
+                    <div class="donut-center">
+                      <small>Total spent</small>
+                      <strong id="donutTotal">GHS 0</strong>
+                    </div>
+                  </div>
+                  <div class="category-breakdown" id="dashboardCategoryBreakdown"></div>
+                  <div class="chart-empty spending-empty" id="spendingEmpty">
+                    <span class="empty-graphic" aria-hidden="true">◌</span>
+                    <strong>No expense data</strong>
+                    <p>Your category breakdown will appear after your first expense.</p>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="lower-grid">
+              <article class="panel recent-panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="section-kicker">Latest activity</p>
+                    <h3>Recent transactions</h3>
+                  </div>
+                  <button class="text-button" type="button" data-go-to="transactions">View all <span aria-hidden="true">→</span></button>
+                </div>
+                <div class="recent-list" id="recentTransactions"></div>
+              </article>
+
+              <article class="panel insights-panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="section-kicker">At a glance</p>
+                    <h3>Quick insights</h3>
+                  </div>
+                </div>
+                <div class="insight-list" id="quickInsights"></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="view" id="transactionsView" data-view-panel="transactions">
+            <div class="page-heading-row">
+              <div>
+                <p class="section-kicker">Money in and money out</p>
+                <h2>Transactions</h2>
+                <p>Search, filter and manage every record in one place.</p>
+              </div>
+              <div class="page-actions">
+                <button class="button danger-outline" id="clearAllButton" type="button" disabled>
+                  <span aria-hidden="true">⌫</span>
+                  Clear all transactions
+                </button>
+                <button class="button primary" type="button" data-open-transaction>
+                  <span aria-hidden="true">＋</span>
+                  Add transaction
+                </button>
+              </div>
+            </div>
+
+            <article class="panel filters-panel">
+              <div class="search-field">
+                <span aria-hidden="true">⌕</span>
+                <label class="sr-only" for="transactionSearch">Search transactions</label>
+                <input id="transactionSearch" type="search" placeholder="Search description or category" autocomplete="off" />
+              </div>
+              <label class="filter-field">
+                <span>Type</span>
+                <select id="typeFilter">
+                  <option value="all">All types</option>
+                  <option value="income">Income</option>
+                  <option value="expense">Expense</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>Category</span>
+                <select id="categoryFilter">
+                  <option value="all">All categories</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>Month</span>
+                <input id="monthFilter" type="month" />
+              </label>
+              <label class="filter-field">
+                <span>Sort</span>
+                <select id="sortFilter">
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                  <option value="highest">Highest amount</option>
+                  <option value="lowest">Lowest amount</option>
+                </select>
+              </label>
+              <button class="button ghost clear-filters" id="clearFiltersButton" type="button">Reset filters</button>
+            </article>
+
+            <article class="panel transaction-panel">
+              <div class="table-meta">
+                <p><strong id="visibleTransactionCount">0</strong> transactions</p>
+                <p id="filterSummary">Showing all records</p>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Transaction</th>
+                      <th scope="col">Category</th>
+                      <th scope="col">Date</th>
+                      <th scope="col">Type</th>
+                      <th scope="col" class="align-right">Amount</th>
+                      <th scope="col" class="align-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="transactionTableBody"></tbody>
+                </table>
+              </div>
+              <div class="mobile-transaction-list" id="mobileTransactionList"></div>
+              <div class="empty-state" id="transactionsEmpty">
+                <span class="empty-graphic" aria-hidden="true">⇄</span>
+                <h3>No transactions yet</h3>
+                <p>Record your first income or expense to begin tracking your money.</p>
+                <button class="button primary" type="button" data-open-transaction>Add your first transaction</button>
+              </div>
+            </article>
+          </section>
+
+          <section class="view" id="categoriesView" data-view-panel="categories">
+            <div class="page-heading-row">
+              <div>
+                <p class="section-kicker">Keep records organised</p>
+                <h2>Categories</h2>
+                <p>Use the ready-made categories or create ones that fit your life.</p>
+              </div>
+              <button class="button primary" id="addCategoryButton" type="button"><span aria-hidden="true">＋</span>Add category</button>
+            </div>
+
+            <div class="category-columns">
+              <article class="panel category-panel">
+                <div class="category-panel-heading">
+                  <span class="metric-icon income-icon" aria-hidden="true">↙</span>
+                  <div>
+                    <h3>Income categories</h3>
+                    <p>Sources of money you receive</p>
+                  </div>
+                </div>
+                <div class="category-list" id="incomeCategoryList"></div>
+              </article>
+              <article class="panel category-panel">
+                <div class="category-panel-heading">
+                  <span class="metric-icon expense-icon" aria-hidden="true">↗</span>
+                  <div>
+                    <h3>Expense categories</h3>
+                    <p>Ways you spend your money</p>
+                  </div>
+                </div>
+                <div class="category-list" id="expenseCategoryList"></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="view" id="reportsView" data-view-panel="reports">
+            <div class="page-heading-row">
+              <div>
+                <p class="section-kicker">Understand your habits</p>
+                <h2>Monthly report</h2>
+                <p>Review income, expenses and spending patterns for any month.</p>
+              </div>
+              <label class="month-picker">
+                <span>Report month</span>
+                <input id="reportMonth" type="month" />
+              </label>
+            </div>
+
+            <div class="report-summary-grid">
+              <article class="mini-summary">
+                <span>Income</span>
+                <strong class="income-text" id="reportIncome">GHS 0.00</strong>
+                <small>For selected month</small>
+              </article>
+              <article class="mini-summary">
+                <span>Expenses</span>
+                <strong class="expense-text" id="reportExpenses">GHS 0.00</strong>
+                <small>For selected month</small>
+              </article>
+              <article class="mini-summary">
+                <span>Net balance</span>
+                <strong id="reportBalance">GHS 0.00</strong>
+                <small>Income minus expenses</small>
+              </article>
+              <article class="mini-summary">
+                <span>Highest expense</span>
+                <strong id="reportHighest">GHS 0.00</strong>
+                <small id="reportHighestLabel">No expense recorded</small>
+              </article>
+            </div>
+
+            <div class="dashboard-grid report-charts">
+              <article class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="section-kicker">Six-month view</p>
+                    <h3>Income vs expenses</h3>
+                  </div>
+                </div>
+                <div class="chart-wrap">
+                  <canvas id="reportCashflowChart" aria-label="Report income and expense chart"></canvas>
+                  <div class="chart-empty" id="reportCashflowEmpty">
+                    <span class="empty-graphic" aria-hidden="true">⌁</span>
+                    <strong>No chart data</strong>
+                    <p>Add transactions to compare your monthly cash flow.</p>
+                  </div>
+                </div>
+              </article>
+              <article class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="section-kicker">Selected month</p>
+                    <h3>Expenses by category</h3>
+                  </div>
+                </div>
+                <div class="chart-wrap report-donut-wrap">
+                  <canvas id="reportSpendingChart" aria-label="Report expense category chart"></canvas>
+                  <div class="chart-empty" id="reportSpendingEmpty">
+                    <span class="empty-graphic" aria-hidden="true">◌</span>
+                    <strong>No expenses this month</strong>
+                    <p>Choose another month or add an expense.</p>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <article class="panel report-history-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="section-kicker">Selected month</p>
+                  <h3>Transaction history</h3>
+                </div>
+                <span class="count-badge" id="reportTransactionCount">0 records</span>
+              </div>
+              <div class="report-history" id="reportHistory"></div>
+            </article>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="transactionModal" hidden>
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="transactionModalTitle">
+        <div class="modal-header">
+          <div>
+            <p class="section-kicker">Money record</p>
+            <h2 id="transactionModalTitle">Add transaction</h2>
+          </div>
+          <button class="icon-button modal-close" type="button" data-close-modal aria-label="Close transaction form">×</button>
+        </div>
+        <form id="transactionForm" novalidate>
+          <input id="transactionId" type="hidden" />
+          <fieldset class="type-selector">
+            <legend>Transaction type</legend>
+            <label>
+              <input type="radio" name="transactionType" value="expense" checked />
+              <span><i class="type-dot expense-dot"></i>Expense</span>
+            </label>
+            <label>
+              <input type="radio" name="transactionType" value="income" />
+              <span><i class="type-dot income-dot"></i>Income</span>
+            </label>
+          </fieldset>
+          <div class="form-grid">
+            <label class="form-field amount-field">
+              <span>Amount <b>*</b></span>
+              <div class="money-input"><span>GHS</span><input id="transactionAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required /></div>
+              <small class="field-error" id="amountError"></small>
+            </label>
+            <label class="form-field">
+              <span>Category <b>*</b></span>
+              <select id="transactionCategory" required></select>
+              <small class="field-error" id="categoryError"></small>
+            </label>
+            <label class="form-field full-width">
+              <span>Description <b>*</b></span>
+              <input id="transactionDescription" type="text" maxlength="80" placeholder="e.g. Lunch, salary or electricity bill" required />
+              <small class="field-error" id="descriptionError"></small>
+            </label>
+            <label class="form-field full-width">
+              <span>Date <b>*</b></span>
+              <input id="transactionDate" type="date" required />
+              <small class="field-error" id="dateError"></small>
+            </label>
+          </div>
+          <div class="modal-actions">
+            <button class="button ghost" type="button" data-close-modal>Cancel</button>
+            <button class="button primary" id="saveTransactionButton" type="submit">Save transaction</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="confirmationModal" hidden>
+      <section class="modal confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmationTitle" aria-describedby="confirmationMessage">
+        <span class="warning-icon" aria-hidden="true">!</span>
+        <h2 id="confirmationTitle">Delete transaction?</h2>
+        <p id="confirmationMessage">This action cannot be undone.</p>
+        <div class="modal-actions centered">
+          <button class="button ghost" id="cancelConfirmation" type="button">Cancel</button>
+          <button class="button danger" id="confirmActionButton" type="button">Delete transaction</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="categoryModal" hidden>
+      <section class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="categoryModalTitle">
+        <div class="modal-header">
+          <div>
+            <p class="section-kicker">Organise records</p>
+            <h2 id="categoryModalTitle">Add category</h2>
+          </div>
+          <button class="icon-button modal-close" type="button" data-close-category aria-label="Close category form">×</button>
+        </div>
+        <form id="categoryForm" novalidate>
+          <input id="categoryId" type="hidden" />
+          <div class="form-grid one-column">
+            <label class="form-field">
+              <span>Category type <b>*</b></span>
+              <select id="categoryType">
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+            </label>
+            <label class="form-field">
+              <span>Category name <b>*</b></span>
+              <input id="categoryName" type="text" maxlength="35" placeholder="e.g. Freelance work" required />
+              <small class="field-error" id="categoryNameError"></small>
+            </label>
+          </div>
+          <div class="modal-actions">
+            <button class="button ghost" type="button" data-close-category>Cancel</button>
+            <button class="button primary" type="submit">Save category</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
